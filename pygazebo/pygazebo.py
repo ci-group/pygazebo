@@ -697,6 +697,7 @@ class Manager(object):
         this_connection._socket_ready.set()
 
         self._clients.append(this_connection)
+        print("Exhibit B")
         self._read_server_data(this_connection)
 
     def _read_server_data(self, connection):
@@ -722,6 +723,7 @@ class Manager(object):
             logger.warning('Manager.handle_server_connection unknown msg:' +
                         str(message.type))
 
+        print("Exhibit A")
         self._read_server_data(connection)
 
     def _handle_server_sub(self, this_connection, msg):
