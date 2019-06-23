@@ -695,9 +695,15 @@ class Manager(object):
         this_connection = _Connection("manager_client_n")
         this_connection.socket = socket
         this_connection._socket_ready.set()
+        future = this_connection._socket_ready.wait()
 
         self._clients.append(this_connection)
-        asyncio.ensure_future(self._read_server_data(this_connection))
+        def _callback(_future):
+            try:
+                self._read_server_data(this_connection)
+            except Exception as e:
+                _future.set_exception(e)
+        future.add_done_callback(_callback)
 
     def _read_server_data(self, connection):
         future = connection.read()
