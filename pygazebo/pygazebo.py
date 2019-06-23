@@ -697,7 +697,6 @@ class Manager(object):
         this_connection._socket_ready.set()
 
         self._clients.append(this_connection)
-        print("Exhibit B")
         self._read_server_data(this_connection)
 
     def _read_server_data(self, connection):
@@ -722,9 +721,10 @@ class Manager(object):
         else:
             logger.warning('Manager.handle_server_connection unknown msg:' +
                         str(message.type))
-
-        print("Exhibit A")
-        self._read_server_data(connection)
+        try:
+            self._read_server_data(connection)
+        except Exception as e:
+            future.set_exception(e)
 
     def _handle_server_sub(self, this_connection, msg):
         if msg.topic not in self._publishers:
