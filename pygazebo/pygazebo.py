@@ -727,7 +727,6 @@ class Manager(object):
                             str(message.type))
         except Exception as e:
             result.set_exception(e)
-            return
 
         self._read_server_data(connection)
 
