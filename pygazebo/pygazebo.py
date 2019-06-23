@@ -695,38 +695,39 @@ class Manager(object):
         this_connection = _Connection("manager_client_n")
         this_connection.socket = socket
         this_connection._socket_ready.set()
-        future = this_connection._socket_ready.wait()
 
         self._clients.append(this_connection)
-        def _callback(_future):
-            try:
-                self._read_server_data(this_connection)
-            except Exception as e:
-                _future.set_exception(e)
-        future.add_done_callback(_callback)
+        self._read_server_data(this_connection)
 
     def _read_server_data(self, connection):
+        result = asyncio.Future()
         future = connection.read()
 
         def _callback(_future):
             try:
-                self._handle_server_data(_future, connection)
+                self._handle_server_data(_future, connection, result)
             except Exception as e:
                 _future.set_exception(e)
         future.add_done_callback(_callback)
 
-    def _handle_server_data(self, future, connection):
-        message = future.result()
-        if message is None:
+        return result
+
+    def _handle_server_data(self, future, connection, result):
+        try:
+            message = future.result()
+            if message is None:
+                return
+            if message.type == 'sub':
+                result.set_result(self._handle_server_sub(
+                    connection,
+                    msg.subscribe_pb2.Subscribe.FromString(
+                        message.serialized_data)))
+            else:
+                logger.warning('Manager.handle_server_connection unknown msg:' +
+                            str(message.type))
+        except Exception as e:
+            result.set_exception(e)
             return
-        if message.type == 'sub':
-            self._handle_server_sub(
-                connection,
-                msg.subscribe_pb2.Subscribe.FromString(
-                    message.serialized_data))
-        else:
-            logger.warning('Manager.handle_server_connection unknown msg:' +
-                        str(message.type))
 
         self._read_server_data(connection)
 
