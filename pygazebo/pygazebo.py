@@ -699,8 +699,9 @@ class Manager(object):
         self._clients.append(this_connection)
         try:
             self._read_server_data(this_connection)
-        except Exception as e:
-            print("Exception happened")
+        except DisconnectError:
+            raise
+
 
     def _read_server_data(self, connection):
         future = connection.read()
@@ -727,7 +728,6 @@ class Manager(object):
         try:
             self._read_server_data(connection)
         except Exception as e:
-            print("aaaaaaaa")
             future.set_exception(e)
 
     def _handle_server_sub(self, this_connection, msg):
