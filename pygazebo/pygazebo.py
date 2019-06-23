@@ -724,6 +724,7 @@ class Manager(object):
         try:
             self._read_server_data(connection)
         except Exception as e:
+            print("aaaaaaaaaaaaa")
             future.set_exception(e)
 
     def _handle_server_sub(self, this_connection, msg):
