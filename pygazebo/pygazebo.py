@@ -206,8 +206,15 @@ class Subscriber(object):
         to_send.latching = False
 
         future = connection.write_packet('sub', to_send)
-        future.add_done_callback(
-            lambda future: self._connect3(future, connection))
+        def _callback(_future):
+            try:
+                self._connect3(_future, connection)
+            except Exception as e:
+                _future.set_exception(e)
+            
+        future.add_done_callback(_callback)
+        # future.add_done_callback(
+        #     lambda future: self._connect3(future, connection))
 
     def _connect3(self, future, connection):
         future.result()  # check for error
