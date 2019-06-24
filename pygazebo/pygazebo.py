@@ -724,9 +724,16 @@ class Manager(object):
 
         future = self._read_server_data(this_connection)
 
-        future.add_done_callback(lambda _future:
-                                 connection_result.set_exception(
-                                     _future.exception()) if _future.exception() is not None else None)
+        def _callback(_future):
+
+            if future.exception() is not None:
+                connection_result.set_exception(future.exception())
+
+        future.add_done_callback(_callback)
+
+        # future.add_done_callback(lambda _future:
+        #                          connection_result.set_exception(
+        #                              _future.exception()) if _future.exception() is not None else None)
         return connection_result
 
     def _read_server_data(self, connection):
