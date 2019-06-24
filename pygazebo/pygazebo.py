@@ -712,8 +712,10 @@ class Manager(object):
         this_connection = _Connection("manager_client_n")
         this_connection.socket = socket
         this_connection._socket_ready.set()
+
+        self._clients.append(this_connection)
+
         try:
-            self._clients.append(this_connection)
             self._read_server_data(this_connection)
         except Exception as e:
             connection_result.set_exception(e)
@@ -725,7 +727,6 @@ class Manager(object):
             try:
                 self._handle_server_data(_future, connection)
             except Exception as e:
-                # print('AAAAAAAAAAAA')
                 _future.set_exception(e)
         future.add_done_callback(_callback)
 
@@ -742,7 +743,10 @@ class Manager(object):
             logger.warning('Manager.handle_server_connection unknown msg:' +
                         str(message.type))
 
-        self._read_server_data(connection)
+        try:
+            self._read_server_data(connection)
+        except Exception as e:
+            raise e
 
     def _handle_server_sub(self, this_connection, msg):
         if msg.topic not in self._publishers:
