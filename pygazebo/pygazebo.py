@@ -744,8 +744,10 @@ class Manager(object):
         else:
             logger.warning('Manager.handle_server_connection unknown msg:' +
                         str(message.type))
-
-        self._read_server_data(connection)
+        try:
+            self._read_server_data(connection)
+        except Exception as e:
+            print("CCCCCCCCCC")
 
     def _handle_server_sub(self, this_connection, msg):
         if msg.topic not in self._publishers:
