@@ -725,8 +725,8 @@ class Manager(object):
             try:
                 self._handle_server_data(_future, connection)
             except Exception as e:
-                print('AAAAAAAAAAAA')
-                # _future.set_exception(e)
+                # print('AAAAAAAAAAAA')
+                _future.set_exception(e)
         future.add_done_callback(_callback)
 
     def _handle_server_data(self, future, connection):
