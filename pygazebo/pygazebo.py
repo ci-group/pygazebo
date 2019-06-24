@@ -716,10 +716,16 @@ class Manager(object):
         self._clients.append(this_connection)
 
         try:
-            self._read_server_data(this_connection)
+            future = self._read_server_data(this_connection)
+
+            future.add_done_callback(lambda _future:
+                                     connection_result.set_exception(
+                                         _future.exception()) if _future.exception() is not None else None)
+
         except (DisconnectError, asyncio.InvalidStateError) as e:
             print("AAAAAAAAAAA")
             connection_result.set_exception(e)
+        return connection_result
 
     def _read_server_data(self, connection):
         future = connection.read()
@@ -731,6 +737,8 @@ class Manager(object):
                 print("BBBBBBBBBBB")
                 _future.set_exception(e)
         future.add_done_callback(_callback)
+
+        return future
 
     def _handle_server_data(self, future, connection):
         message = future.result()
@@ -744,10 +752,8 @@ class Manager(object):
         else:
             logger.warning('Manager.handle_server_connection unknown msg:' +
                         str(message.type))
-        try:
-            self._read_server_data(connection)
-        except Exception as e:
-            print("CCCCCCCCCC")
+
+        self._read_server_data(connection)
 
     def _handle_server_sub(self, this_connection, msg):
         if msg.topic not in self._publishers:
