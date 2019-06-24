@@ -717,16 +717,14 @@ class Manager(object):
 
         try:
             future = self._read_server_data(this_connection)
-
+            print("CCCCCCCCCCCC")
             future.add_done_callback(lambda _future:
                                      connection_result.set_exception(
                                          _future.exception()) if _future.exception() is not None else None)
-
+            print("DDDDDDDDDDDD")
         except (DisconnectError, asyncio.InvalidStateError) as e:
             print("AAAAAAAAAAA")
             connection_result.set_exception(e)
-        if connection_result.exception() is None:
-            print("Connection result future was none")
         return connection_result
 
     def _read_server_data(self, connection):
