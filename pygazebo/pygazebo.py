@@ -331,8 +331,15 @@ class _Connection(object):
 
         loop = asyncio.get_event_loop()
         future = asyncio.ensure_future(loop.sock_recv(self.socket, 8))
-        future.add_done_callback(
-            lambda future: self.handle_read_raw_header(future, result))
+        # future.add_done_callback(
+        #     lambda future: self.handle_read_raw_header(future, result))
+
+        def _callback(_future):
+            try:
+                self.handle_read_raw_header(_future, result)
+            except Exception as e:
+                _future.set_exception(e)
+        future.add_done_callback(_callback)
         return result
 
     def handle_read_raw_header(self, future, result):
