@@ -211,7 +211,7 @@ class Subscriber(object):
                 self._connect3(_future, connection)
             except Exception as e:
                 _future.set_exception(e)
-            
+
         future.add_done_callback(_callback)
         # future.add_done_callback(
         #     lambda future: self._connect3(future, connection))
@@ -308,8 +308,16 @@ class _Connection(object):
     def start_accept(self, callback):
         loop = asyncio.get_event_loop()
         future = asyncio.ensure_future(loop.sock_accept(self.socket))
-        future.add_done_callback(
-            lambda future: self.handle_accept(callback, future))
+        # future.add_done_callback(
+        #     lambda future: self.handle_accept(callback, future))
+
+        def _callback(_future):
+            try:
+                self.handle_accept(callback, future)
+            except Exception as e:
+                _future.set_exception(e)
+
+        future.add_done_callback(_callback)
 
     def handle_accept(self, callback, future):
         loop = asyncio.get_event_loop()
@@ -707,33 +715,27 @@ class Manager(object):
         self._read_server_data(this_connection)
 
     def _read_server_data(self, connection):
-        result = asyncio.Future()
         future = connection.read()
 
         def _callback(_future):
             try:
-                self._handle_server_data(_future, connection, result)
+                self._handle_server_data(_future, connection)
             except Exception as e:
                 _future.set_exception(e)
         future.add_done_callback(_callback)
 
-        return result
-
-    def _handle_server_data(self, future, connection, result):
-        try:
-            message = future.result()
-            if message is None:
-                return
-            if message.type == 'sub':
-                result.set_result(self._handle_server_sub(
-                    connection,
-                    msg.subscribe_pb2.Subscribe.FromString(
-                        message.serialized_data)))
-            else:
-                logger.warning('Manager.handle_server_connection unknown msg:' +
-                            str(message.type))
-        except Exception as e:
-            result.set_exception(e)
+    def _handle_server_data(self, future, connection):
+        message = future.result()
+        if message is None:
+            return
+        if message.type == 'sub':
+            self._handle_server_sub(
+                connection,
+                msg.subscribe_pb2.Subscribe.FromString(
+                    message.serialized_data))
+        else:
+            logger.warning('Manager.handle_server_connection unknown msg:' +
+                        str(message.type))
 
         self._read_server_data(connection)
 
