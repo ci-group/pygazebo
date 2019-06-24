@@ -624,7 +624,9 @@ class Manager(object):
         try:
             future.result()
             logger.debug('Manager.handle_connect')
-            self._server.serve(self._handle_server_connection)
+            self._server.serve(lambda socket, remote_address:
+                self._handle_server_connection(socket, remote_address, result)
+            )
 
             # Read and process the required three initialization packets.
             future = self._master.read()
@@ -706,13 +708,15 @@ class Manager(object):
         self.start_normal_read()
         self._process_message(data)
 
-    def _handle_server_connection(self, socket, remote_address):
+    def _handle_server_connection(self, socket, remote_address, connection_result):
         this_connection = _Connection("manager_client_n")
         this_connection.socket = socket
         this_connection._socket_ready.set()
-
-        self._clients.append(this_connection)
-        self._read_server_data(this_connection)
+        try:
+            self._clients.append(this_connection)
+            self._read_server_data(this_connection)
+        except Exception as e:
+            connection_result.set_exception(e)
 
     def _read_server_data(self, connection):
         future = connection.read()
