@@ -717,7 +717,7 @@ class Manager(object):
 
         try:
             self._read_server_data(this_connection)
-        except Exception as e:
+        except (DisconnectError, asyncio.InvalidStateError) as e:
             print("AAAAAAAAAAA")
             connection_result.set_exception(e)
 
@@ -727,7 +727,7 @@ class Manager(object):
         def _callback(_future):
             try:
                 self._handle_server_data(_future, connection)
-            except Exception as e:
+            except (DisconnectError, asyncio.InvalidStateError) as e:
                 print("BBBBBBBBBBB")
                 _future.set_exception(e)
         future.add_done_callback(_callback)
