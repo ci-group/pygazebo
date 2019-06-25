@@ -333,7 +333,7 @@ class _Connection(object):
             try:
                 self.handle_accept(callback, future)
             except Exception as e:
-                _future.set_exception(e)
+                raise e
 
         future.add_done_callback(_callback)
 
@@ -357,7 +357,7 @@ class _Connection(object):
                 self.handle_read_raw_header(_future, result)
             except Exception as e:
                 print("read_raw (step 1) exception")
-                _future.set_exception(e)
+                result.set_exception(e)
         future.add_done_callback(_callback)
         return result
 
@@ -743,16 +743,16 @@ class Manager(object):
 
         future = self._read_server_data(this_connection)
 
-        # def _callback(_future):
-        #
-        #     if future.exception() is not None:
-        #         connection_result.set_exception(future.exception())
-        #
-        # future.add_done_callback(_callback)
+        def _callback(_future):
 
-        future.add_done_callback(lambda _future:
-                                 connection_result.set_exception(
-                                     _future.exception()) if _future.exception() is not None else None)
+            if future.exception() is not None:
+                connection_result.set_exception(future.exception())
+
+        future.add_done_callback(_callback)
+
+        # future.add_done_callback(lambda _future:
+        #                          connection_result.set_exception(
+        #                              _future.exception()) if _future.exception() is not None else None)
         return connection_result
 
     def _read_server_data(self, connection):
