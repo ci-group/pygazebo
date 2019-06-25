@@ -724,13 +724,6 @@ class Manager(object):
 
         future = self._read_server_data(this_connection)
 
-        if future.exception() is not None:
-            print("WOW1")
-            print(future.exception())
-            print("WOW2")
-        else:
-            print("EY")
-
         # def _callback(_future):
         #
         #     if future.exception() is not None:
