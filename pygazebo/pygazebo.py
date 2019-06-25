@@ -347,7 +347,7 @@ class _Connection(object):
         def _callback(_future):
             try:
                 self.handle_read_raw_header(_future, result)
-            except Exception as e:
+            except (ParseError, DisconnectError) as e:
                 print("read_raw (step 1) exception")
                 _future.set_exception(e)
         future.add_done_callback(_callback)
