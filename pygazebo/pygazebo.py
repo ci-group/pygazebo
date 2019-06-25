@@ -232,9 +232,9 @@ class Subscriber(object):
         # future.add_done_callback(
         #     lambda future: self._handle_read(future,connection))
 
-        def _callback(_future):
+        def _callback():
             try:
-                self._handle_read(_future,connection)
+                self._handle_read(future,connection)
             except DisconnectError:
                 raise
             except ParseError:
