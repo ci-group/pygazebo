@@ -224,17 +224,21 @@ class Subscriber(object):
         if self._stop_connection:
             self._deallocate_connection(connection)
             return
-        future = connection.read_raw()
+        read_future = connection.read_raw()
         # future.add_done_callback(
         #     lambda future: self._handle_read(future,connection))
 
         def _callback(_future):
             try:
                 self._handle_read(_future,connection)
-            except Exception as e:
-                _future.set_exception(e)
+            except DisconnectError:
+                raise
+            except ParseError:
+                raise
+            except asyncio.InvalidStateError:
+                raise
 
-        future.add_done_callback(_callback)
+        read_future.add_done_callback(_callback)
 
         # def _callback(_future):
         #     try:
