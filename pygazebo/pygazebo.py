@@ -231,7 +231,7 @@ class Subscriber(object):
         def _callback(_future):
             try:
                 self._handle_read(_future,connection)
-            except (ParseError, DisconnectError) as e:
+            except Exception as e:
                 _future.set_exception(e)
 
         future.add_done_callback(_callback)
@@ -347,7 +347,7 @@ class _Connection(object):
         def _callback(_future):
             try:
                 self.handle_read_raw_header(_future, result)
-            except (ParseError, DisconnectError) as e:
+            except Exception as e:
                 print("read_raw (step 1) exception")
                 _future.set_exception(e)
         future.add_done_callback(_callback)
@@ -741,8 +741,6 @@ class Manager(object):
         #         connection_result.set_exception(future.exception())
         #
         # future.add_done_callback(_callback)
-
-
 
         future.add_done_callback(lambda _future:
                                  connection_result.set_exception(
