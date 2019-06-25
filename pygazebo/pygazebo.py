@@ -192,7 +192,6 @@ class Subscriber(object):
             lambda future: self._connect2(future, connection, pub))
 
     def _connect2(self, future, connection, pub):
-        print("HERE 2-1-1")
         future.result()  # Check for error
 
         self._connections.append(connection)
@@ -220,8 +219,6 @@ class Subscriber(object):
         future.add_done_callback(_callback)
 
     def _connect3(self, future, connection):
-        print("HERE 2-1")
-        print("HERE 2-1-2-1")
         future.result()  # check for error
 
         if not self._connection_future.done():
@@ -244,8 +241,6 @@ class Subscriber(object):
         read_future.add_done_callback(_callback)
 
     def _handle_read(self, future, connection):
-        print("HERE 2-1-2")
-
         if self._stop_connection:
             data = None
         else:
@@ -354,7 +349,6 @@ class _Connection(object):
         callback(conn, address)
 
     def read_raw(self):
-        print("HERE 1")
         result = asyncio.Future()
 
         loop = asyncio.get_event_loop()
@@ -364,7 +358,6 @@ class _Connection(object):
             try:
                 self.handle_read_raw_header(_future, result)
             except Exception as e:
-                print("read_raw (step 1) exception")
                 result.set_exception(e)
         future.add_done_callback(_callback)
         return result
@@ -425,7 +418,6 @@ class _Connection(object):
             return
 
     def read(self):
-        print("HERE 2-2")
         result = asyncio.Future()
 
         future = self.read_raw()
