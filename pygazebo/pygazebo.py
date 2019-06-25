@@ -756,17 +756,14 @@ class Manager(object):
         future.add_done_callback(
             lambda future: self._handle_server_data(future,connection))
 
-        # def _callback(_future):
-        #     try:
-        #         self._handle_server_data(_future, connection)
-        #     except (DisconnectError, asyncio.InvalidStateError) as e:
-        #         print("BBBBBBBBBBB")
-        #         if _future.done():
-        #             print("pppppppppp")
-        #         else:
-        #             print("qqqqqqqqqq")
-        #             _future.set_exception(e)
-        # future.add_done_callback(_callback)
+        def _callback(_future):
+            try:
+                self._handle_server_data(_future, connection)
+            except DisconnectError:
+                raise
+            except asyncio.InvalidStateError:
+                raise
+        future.add_done_callback(_callback)
         return future
 
     def _handle_server_data(self, future, connection):
