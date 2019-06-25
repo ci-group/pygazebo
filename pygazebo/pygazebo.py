@@ -217,8 +217,6 @@ class Subscriber(object):
                 raise
 
         future.add_done_callback(_callback)
-        # future.add_done_callback(
-        #     lambda future: self._connect3(future, connection))
 
     def _connect3(self, future, connection):
         future.result()  # check for error
@@ -229,8 +227,6 @@ class Subscriber(object):
             self._deallocate_connection(connection)
             return
         read_future = connection.read_raw()
-        # future.add_done_callback(
-        #     lambda future: self._handle_read(future,connection))
 
         def _callback(_future):
             try:
@@ -244,23 +240,7 @@ class Subscriber(object):
 
         read_future.add_done_callback(_callback)
 
-        # def _callback(_future):
-        #     try:
-        #         self._handle_read(_future, connection)
-        #     except Exception as e:
-        #         _future.set_exception(e)
-        # future.add_done_callback(_callback)
-
     def _handle_read(self, future, connection):
-        # data = None if self._stop_connection else future.result()
-        # try:
-        #     data = None if self._stop_connection else future.result()
-        # except DisconnectError:
-        #     raise
-        # except ParseError:
-        #     raise
-        # except asyncio.InvalidStateError:
-        #     raise
 
         if self._stop_connection:
             data = None
@@ -273,7 +253,6 @@ class Subscriber(object):
                 raise
             except asyncio.InvalidStateError:
                 raise
-
 
         if data is None:
             self._deallocate_connection(connection)
@@ -337,8 +316,6 @@ class _Connection(object):
         asyncio.get_event_loop().remove_reader(self.socket.fileno())
         asyncio.get_event_loop().remove_writer(self.socket.fileno())
         self.socket.close()
-        # for future in self.pending_futures:
-        #     future.cancel()
 
     def serve(self, callback):
         """Start listening for new connections.  Invoke callback every
@@ -356,8 +333,6 @@ class _Connection(object):
     def start_accept(self, callback):
         loop = asyncio.get_event_loop()
         future = asyncio.ensure_future(loop.sock_accept(self.socket))
-        # future.add_done_callback(
-        #     lambda future: self.handle_accept(callback, future))
 
         def _callback(_future):
             try:
@@ -379,8 +354,6 @@ class _Connection(object):
 
         loop = asyncio.get_event_loop()
         future = asyncio.ensure_future(loop.sock_recv(self.socket, 8))
-        # future.add_done_callback(
-        #     lambda future: self.handle_read_raw_header(future, result))
 
         def _callback(_future):
             try:
@@ -780,15 +753,10 @@ class Manager(object):
 
         future.add_done_callback(_callback)
 
-        # future.add_done_callback(lambda _future:
-        #                          connection_result.set_exception(
-        #                              _future.exception()) if _future.exception() is not None else None)
         return connection_result
 
     def _read_server_data(self, connection):
         future = connection.read()
-        # future.add_done_callback(
-        #     lambda future: self._handle_server_data(future,connection))
 
         def _callback(_future):
             try:
