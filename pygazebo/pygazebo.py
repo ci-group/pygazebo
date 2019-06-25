@@ -258,7 +258,14 @@ class Subscriber(object):
             return
 
         self.callback(data)
-        self._connect3(future, connection)
+        try:
+            self._connect3(future, connection)
+        except DisconnectError:
+            raise
+        except ParseError:
+            raise
+        except asyncio.InvalidStateError:
+            raise
 
 
 class _Connection(object):
