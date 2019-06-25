@@ -225,8 +225,16 @@ class Subscriber(object):
             self._deallocate_connection(connection)
             return
         future = connection.read_raw()
-        future.add_done_callback(
-            lambda future: self._handle_read(future,connection))
+        # future.add_done_callback(
+        #     lambda future: self._handle_read(future,connection))
+
+        def _callback(_future):
+            try:
+                self._handle_read(_future,connection)
+            except ParseError as e:
+                _future.set_exception(e)
+
+        future.add_done_callback(_callback)
 
         # def _callback(_future):
         #     try:
