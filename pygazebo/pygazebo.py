@@ -255,10 +255,11 @@ class Subscriber(object):
         # data = None if self._stop_connection else future.result()
         if self._stop_connection:
             data = None
-        else
+        else:
             data = future.result()
             if data.exception() is not None:
                 raise data.exception()
+            
         if data is None:
             self._deallocate_connection(connection)
             return
