@@ -257,8 +257,8 @@ class Subscriber(object):
             self._deallocate_connection(connection)
             return
 
-        self.callback(data)
         try:
+            self.callback(data)
             self._connect3(future, connection)
         except DisconnectError:
             raise
