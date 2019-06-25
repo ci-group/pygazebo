@@ -753,8 +753,8 @@ class Manager(object):
 
     def _read_server_data(self, connection):
         future = connection.read()
-        future.add_done_callback(
-            lambda future: self._handle_server_data(future,connection))
+        # future.add_done_callback(
+        #     lambda future: self._handle_server_data(future,connection))
 
         def _callback(_future):
             try:
