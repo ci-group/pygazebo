@@ -209,8 +209,12 @@ class Subscriber(object):
         def _callback(_future):
             try:
                 self._connect3(_future, connection)
-            except Exception as e:
-                _future.set_exception(e)
+            except DisconnectError:
+                raise
+            except ParseError:
+                raise
+            except asyncio.InvalidStateError:
+                raise
 
         future.add_done_callback(_callback)
         # future.add_done_callback(
