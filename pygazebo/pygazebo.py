@@ -731,6 +731,8 @@ class Manager(object):
         #
         # future.add_done_callback(_callback)
 
+
+
         future.add_done_callback(lambda _future:
                                  connection_result.set_exception(
                                      _future.exception()) if _future.exception() is not None else None)
@@ -744,7 +746,11 @@ class Manager(object):
                 self._handle_server_data(_future, connection)
             except (DisconnectError, asyncio.InvalidStateError) as e:
                 print("BBBBBBBBBBB")
-                _future.set_exception(e)
+                if _future.done():
+                    print("pppppppppp")
+                else:
+                    print("qqqqqqqqqq")
+                    _future.set_exception(e)
         future.add_done_callback(_callback)
         return future
 
