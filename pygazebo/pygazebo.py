@@ -253,14 +253,27 @@ class Subscriber(object):
 
     def _handle_read(self, future, connection):
         # data = None if self._stop_connection else future.result()
-        try:
-            data = None if self._stop_connection else future.result()
-        except DisconnectError:
-            raise
-        except ParseError:
-            raise
-        except asyncio.InvalidStateError:
-            raise
+        # try:
+        #     data = None if self._stop_connection else future.result()
+        # except DisconnectError:
+        #     raise
+        # except ParseError:
+        #     raise
+        # except asyncio.InvalidStateError:
+        #     raise
+
+        if self._stop_connection:
+            data = None
+        else:
+            try:
+                data = future.result()
+            except DisconnectError:
+                raise
+            except ParseError:
+                raise
+            except asyncio.InvalidStateError:
+                raise
+
 
         if data is None:
             self._deallocate_connection(connection)
