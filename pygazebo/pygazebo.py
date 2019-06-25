@@ -225,13 +225,15 @@ class Subscriber(object):
             self._deallocate_connection(connection)
             return
         future = connection.read_raw()
+        future.add_done_callback(
+            lambda future: self._handle_read(future,connection))
 
-        def _callback(_future):
-            try:
-                self._handle_read(_future, connection)
-            except Exception as e:
-                _future.set_exception(e)
-        future.add_done_callback(_callback)
+        # def _callback(_future):
+        #     try:
+        #         self._handle_read(_future, connection)
+        #     except Exception as e:
+        #         _future.set_exception(e)
+        # future.add_done_callback(_callback)
 
     def _handle_read(self, future, connection):
         data = None if self._stop_connection else future.result()
@@ -740,18 +742,20 @@ class Manager(object):
 
     def _read_server_data(self, connection):
         future = connection.read()
+        future.add_done_callback(
+            lambda future: self._handle_server_data(future,connection))
 
-        def _callback(_future):
-            try:
-                self._handle_server_data(_future, connection)
-            except (DisconnectError, asyncio.InvalidStateError) as e:
-                print("BBBBBBBBBBB")
-                if _future.done():
-                    print("pppppppppp")
-                else:
-                    print("qqqqqqqqqq")
-                    _future.set_exception(e)
-        future.add_done_callback(_callback)
+        # def _callback(_future):
+        #     try:
+        #         self._handle_server_data(_future, connection)
+        #     except (DisconnectError, asyncio.InvalidStateError) as e:
+        #         print("BBBBBBBBBBB")
+        #         if _future.done():
+        #             print("pppppppppp")
+        #         else:
+        #             print("qqqqqqqqqq")
+        #             _future.set_exception(e)
+        # future.add_done_callback(_callback)
         return future
 
     def _handle_server_data(self, future, connection):
